@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-11-27T21:28:49Z",
+ "fetchedAt": "2026-11-28T20:22:38Z",
  "storeName": "حازم ستور",
  "cats": [
   {
@@ -156,7 +156,7 @@
      "price": 75,
      "compare": 0,
      "war": "",
-     "out": false,
+     "out": true,
      "instant": false,
      "acct": "none"
     }
