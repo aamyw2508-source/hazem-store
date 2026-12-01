@@ -31,7 +31,7 @@ const CHUNKS = 8; // getLogs calls per check (each covers SPAN blocks, SPAN shri
 const SITE = 'https://hazem-store.com';
 let BUDGET = 45; // outside calls left in this run (Cloudflare allows 50 on the free plan)
 function xf(url, init) { if (BUDGET <= 0) { const e = fail('busy, try again', 503); e.budget = true; throw e; } BUDGET--; return fetch(url, init); }
-const VERSION = 23;
+const VERSION = 24;
 const STORE = 'حازم ستور';
 
 export default {
@@ -288,6 +288,12 @@ async function cron(env) {
   if (env.SHOP_BOT_TOKEN) {
     try { fields.tgCast = await tgCastRun(fs, env, s, now); mask.push('tgCast'); }
     catch (e) { errs.push('cast: ' + (e && e.message)); }
+  }
+  // 4. dollar prices and the USDT rate follow the daily exchange rate (looked at once an hour)
+  if (now - (+s.fxAt || 0) >= FX_EVERY && BUDGET >= 8) {
+    fields.fxAt = now; mask.push('fxAt'); // one try an hour, also after a failure
+    try { await fxRun(fs); }
+    catch (e) { errs.push('fx: ' + (e && e.message)); }
   }
   fields.cronErr = errs.join(' | ').slice(0, 600); mask.push('cronErr');
   await fs.commit([fs.wUpdate('payState/main', fields, [...new Set(mask)])]);
@@ -575,6 +581,35 @@ async function orderTotal(fs, d) {
   return Math.round(sum * 100) / 100;
 }
 function isUsdt(m) { return !!m && (m.id === 'usdt' || /usdt/i.test(m.name || '')); }
+// ---------------------------------------------------------------- exchange rate
+// A plan with `usd` gets its shekel price from the rate (rounded up to a whole shekel). Deals are left alone,
+// and a price changed by hand stops following the dollar. The same rules as fxPlans in admin.html.
+const FX_URL = 'https://open.er-api.com/v6/latest/USD', FX_EVERY = 3600e3;
+async function fxRun(fs) {
+  const d = await (await xf(FX_URL)).json(), rate = +(d && d.rates && d.rates.ILS);
+  if (!(rate > 2 && rate < 6) || !(Date.now() - d.time_last_update_unix * 1000 < 72 * 3600e3)) throw new Error('bad rate');
+  const sm = await fs.get('settings/main');
+  if (sm) {
+    const r = Math.round(rate * 1000) / 1000;
+    let changed = false;
+    const payments = (sm.data.payments || []).map(m => { if (!isUsdt(m) || m.fx === false || +m.rate === r) return m; changed = true; return { ...m, rate: r }; });
+    if (changed) await fs.commit([fs.wUpdate('settings/main', { payments }, ['payments'], { updateTime: sm.updateTime })]);
+  }
+  for (const row of await fs.list('products')) {
+    let changed = false;
+    const plans = (row.data.plans || []).map(x => {
+      if (!x || !(+x.usd > 0) || x.deal) return x;
+      const y = { ...x };
+      if (+x.price !== +x.usdPrice) { delete y.usd; delete y.usdPrice; changed = true; return y; }
+      const v = Math.ceil(+x.usd * rate - 1e-9);
+      if (v === +x.price) return x;
+      y.price = y.usdPrice = v; changed = true; return y;
+    });
+    // someone editing the same product at this moment wins; the next run tries again
+    if (changed && BUDGET > 2) await fs.commit([fs.wUpdate('products/' + row.id, { plans }, ['plans'], { updateTime: row.updateTime })]).catch(() => {});
+  }
+}
+
 async function usdtMethod(fs) {
   const s = await fs.get('settings/main');
   const m = s && (s.data.payments || []).find(isUsdt);
@@ -2993,7 +3028,7 @@ async function tgCastScan(fs, env, C, now) {
     else {
       const codes = live.filter(id => added[p.id + '|' + id]);
       const back = live.filter(id => b.o || !b.p[id] || b.p[id][1]);
-      const drop = live.filter(id => b.p[id] && cur.p[id][0] < b.p[id][0] - 0.001 && !sales[p.id + '|' + id]); // a sale has its own announcement
+      const drop = live.filter(id => b.p[id] && cur.p[id][0] < b.p[id][0] - 0.001 && !sales[p.id + '|' + id] && !p.plans.some(x => x && x.id === id && +x.usd > 0 && !x.deal)); // a sale has its own announcement
       if (codes.length) e = { k: 'codes', plan: codes[0], n: added[p.id + '|' + codes[0]] };
       else if (back.length) e = { k: back.some(id => !b.p[id]) && !b.o ? 'new' : 'back' };
       else if (drop.length) e = { k: 'price', plan: drop[0], was: b.p[drop[0]][0] };
