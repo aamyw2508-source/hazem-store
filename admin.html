@@ -349,6 +349,7 @@ select.inp{appearance:none;-webkit-appearance:none;background-image:linear-gradi
 .pd-head{display:flex;gap:14px;align-items:center}
 .pd-head h3{margin:0;font:800 21px/1.3 var(--f-display)}
 .pd-head span{display:grid;min-width:0}
+.pd-link{margin:12px 0 2px}
 .pd-desc{margin:0;color:var(--fg-2)}
 .ostep{display:grid;gap:10px}
 .ostep h3,.ostep h4{margin:0;display:flex;align-items:center;gap:8px;font:700 15px/1.3 var(--f-display)}
@@ -2544,7 +2545,7 @@ function openSheet(o){
   ov.innerHTML='<div class="sheet '+(o.cls||'')+'" role="dialog" aria-modal="true" aria-label="'+esc(o.title)+'"><div class="sh-head"><h2>'+esc(o.title)+'</h2><button class="icon-btn" data-close aria-label="إغلاق">'+svg('x',20)+'</button></div><div class="sh-body">'+(o.body||'')+'</div></div>';
   D.body.appendChild(ov);D.body.classList.add('locked');
   var api={el:ov.querySelector('.sheet'),body:ov.querySelector('.sh-body'),closed:false};
-  api.close=function(silent){if(api.closed)return;api.closed=true;ov.remove();if(!$('.ov'))D.body.classList.remove('locked');if(!silent&&o.onClose)o.onClose()};
+  api.close=function(silent){if(api.closed)return;api.closed=true;ov.remove();if(!$('.ov')){D.body.classList.remove('locked');if(/^#p-/.test(location.hash||''))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}if(!silent&&o.onClose)o.onClose()};
   api.set=function(html,title,keep){var y=api.el.scrollTop;api.body.innerHTML=html;if(title!=null)ov.querySelector('.sh-head h2').textContent=title;api.el.scrollTop=keep?y:0};
   ov.__close=api.close;
   ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('[data-close]'))api.close()});
@@ -3040,11 +3041,12 @@ function refreshGrid(){var g=$('#pgrid');if(g)g.innerHTML=gridHTML();var c=$('#c
 function openProduct(id,planId){
   var p=product(id);if(!p)return;closeAllSheets();
   var av=availPlans(p);S.sel={pid:id,plan:planId&&planOf(p,planId)?planId:(av[0]||p.plans[0]).id};
-  S.psheet=openSheet({title:p.name,body:productSheetHTML()});
+  S.psheet=openSheet({title:p.name,body:productSheetHTML()});if(B.page!=='admin')try{history.replaceState(null,'',location.pathname+location.search+'#p-'+encodeURIComponent(id))}catch(e){}
 }
 function productSheetHTML(){
   var p=product(S.sel.pid),pl=planOf(p,S.sel.plan);
   var h='<div class="pd-head">'+tile(p,'xxl')+'<span><h3><bdi>'+esc(p.name)+'</bdi></h3><span class="muted">'+esc(catName(p.cat))+(p.note?' · '+esc(p.note):'')+'</span></span></div>';
+  if(B.page!=='admin')h+='<button class="copy pd-link" data-act="copy" data-text="'+esc(location.origin+'/#p-'+encodeURIComponent(p.id))+'">'+svg('link',15)+'<span>نسخ رابط المنتج</span></button>';
   h+='<div class="ostep"><h4>'+(p.plans.length>1?'اختار المدة':'المدة')+'</h4><div class="plans" role="radiogroup" aria-label="المدة">'+p.plans.map(function(x){return '<button class="plan'+(planOut(p,x)?' is-out':'')+'" role="radio" aria-checked="'+(x.id===pl.id)+'" data-act="pickPlan" data-id="'+esc(x.id)+'"><span class="radio"></span><span class="pl-n">'+esc(x.name||p.name)+(x.instant&&walletOn()?' <span class="pl-inst">'+svg('bolt',12)+'فوري</span>':'')+warTag(x)+acctTag(p,x)+plSaveTag(p,x)+(planDeal(x)&&!planOut(p,x)?' <span class="pl-deal">'+svg('bolt',11)+'عرض</span>':'')+(planOut(p,x)&&!p.soldOut?' <span class="pl-outt">نفدت</span>':'')+'</span><span class="pl-p">'+(x.compare>x.price?strike(x.compare):'')+money(x.price)+'</span></button>'}).join('')+'</div></div>';
   var sd=planOut(p,pl)?null:planDeal(pl);if(sd&&sd.until){cdTick();h+='<div class="deal-bar">'+svg('clock',16)+'<span>العرض بيخلص بعد <b class="cd" data-until="'+sd.until+'">'+cdText(sd.until)+'</b></span></div>'}
   if(!planOut(p,pl))h+=usdtHintHTML(pl);
