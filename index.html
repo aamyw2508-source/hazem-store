@@ -2631,7 +2631,7 @@ function render(){
 }
 function handleStoreHash(){var h=(location.hash||'').slice(1);if(!h)return;
   if(h.indexOf('rate-')===0){if(CLOUD&&S.dbReady&&!$('.ov'))openInvite(h.slice(5).replace(/[^a-z0-9]/gi,'').slice(0,40));return}
-  if(h.indexOf('p-')===0){var p=product(h.slice(2));if(p&&p.active!==false&&!$('.ov'))openProduct(p.id);return}
+  if(h.indexOf('p-')===0){var q=h.slice(2).split('~'),p=product(decodeURIComponent(q[0]));if(p&&p.active!==false&&!$('.ov')){var bk=false;try{bk=sessionStorage.getItem('hzPg')==='1';sessionStorage.removeItem('hzPg')}catch(e){}openProduct(p.id,q[1]?decodeURIComponent(q[1]):'',bk)}return}
   var el=D.getElementById(h);if(el)setTimeout(function(){el.scrollIntoView({block:'start'})},30)}
 function storeHref(){return B.page==='admin'?(B.storeUrl||'./'):'#'}
 function goStore(){if(location.hash)history.pushState('',D.title,location.pathname+location.search);S.view='store';closeAllSheets();render();window.scrollTo(0,0)}
@@ -3054,15 +3054,15 @@ window.addEventListener('resize',function(){hrAll()});
 function refreshGrid(){var g=$('#pgrid');if(g)g.innerHTML=gridHTML();var c=$('#chips');if(c)c.innerHTML=chipsHTML();setTimeout(hrAll,30)}
 
 /* ----- product sheet ----- */
-function openProduct(id,planId){
+function openProduct(id,planId,back){
   var p=product(id);if(!p)return;closeAllSheets();
   var av=availPlans(p);S.sel={pid:id,plan:planId&&planOf(p,planId)?planId:(av[0]||p.plans[0]).id};
-  S.psheet=openSheet({title:p.name,body:productSheetHTML()});if(B.page!=='admin')try{history.replaceState(null,'',location.pathname+location.search+'#p-'+encodeURIComponent(id))}catch(e){}
+  S.psheet=openSheet({title:p.name,body:productSheetHTML(),onClose:function(){if(back)try{history.back()}catch(e){}}});if(B.page!=='admin')try{history.replaceState(null,'',location.pathname+location.search+'#p-'+encodeURIComponent(id))}catch(e){}
 }
 function productSheetHTML(){
   var p=product(S.sel.pid),pl=planOf(p,S.sel.plan);
   var h='<div class="pd-head">'+tile(p,'xxl')+'<span><h3><bdi>'+esc(p.name)+'</bdi></h3><span class="muted">'+esc(catName(p.cat))+(p.note?' · '+esc(p.note):'')+'</span></span></div>';
-  if(B.page!=='admin')h+='<button class="copy pd-link" data-act="copy" data-text="'+esc(location.origin+'/#p-'+encodeURIComponent(p.id))+'">'+svg('link',15)+'<span>نسخ رابط المنتج</span></button>';
+  if(B.page!=='admin')h+='<button class="copy pd-link" data-act="copy" data-text="'+esc(location.origin+(window.HZ_SLUGS&&HZ_SLUGS[p.id]?'/'+HZ_SLUGS[p.id]+'/':'/#p-'+encodeURIComponent(p.id)))+'">'+svg('link',15)+'<span>نسخ رابط المنتج</span></button>';
   h+='<div class="ostep"><h4>'+(p.plans.length>1?'اختار المدة':'المدة')+'</h4><div class="plans" role="radiogroup" aria-label="المدة">'+p.plans.map(function(x){return '<button class="plan'+(planOut(p,x)?' is-out':'')+'" role="radio" aria-checked="'+(x.id===pl.id)+'" data-act="pickPlan" data-id="'+esc(x.id)+'"><span class="radio"></span><span class="pl-n">'+esc(x.name||p.name)+(x.instant&&walletOn()?' <span class="pl-inst">'+svg('bolt',12)+'فوري</span>':'')+warTag(x)+acctTag(p,x)+plSaveTag(p,x)+(planDeal(x)&&!planOut(p,x)?' <span class="pl-deal">'+svg('bolt',11)+'عرض</span>':'')+(planOut(p,x)&&!p.soldOut?' <span class="pl-outt">نفدت</span>':'')+'</span><span class="pl-p">'+(x.compare>x.price?strike(x.compare):'')+money(x.price)+'</span></button>'}).join('')+'</div></div>';
   var sd=planOut(p,pl)?null:planDeal(pl);if(sd&&sd.until){cdTick();h+='<div class="deal-bar">'+svg('clock',16)+'<span>العرض بيخلص بعد <b class="cd" data-until="'+sd.until+'">'+cdText(sd.until)+'</b></span></div>'}
   if(!planOut(p,pl))h+=usdtHintHTML(pl);
@@ -4539,7 +4539,7 @@ var ACT={
   cat:function(el){S.cat=el.dataset.id;refreshGrid();if(el.classList.contains('prow-all')){var ch=$('#chips');if(ch)ch.scrollIntoView({behavior:smooth(),block:'start'})}},
   hrScroll:function(el){var row=el.closest('.prow'),sc=row&&row.querySelector('.hrow');if(!sc)return;var rtl=getComputedStyle(sc).direction==='rtl',d=+el.dataset.dir*(rtl?-1:1);sc.scrollBy({left:d*sc.clientWidth*.85,behavior:smooth()})},
   pickCat:function(el){S.cat=el.dataset.id;S.q='';var q=$('#q');if(q)q.value='';refreshGrid();$('#products').scrollIntoView({behavior:smooth(),block:'start'})},
-  openProduct:function(el){openProduct(el.dataset.id)},
+  openProduct:function(el){var sl=B.page!=='admin'&&window.HZ_SLUGS&&HZ_SLUGS[el.dataset.id];if(sl){location.href='/'+sl+'/';return}openProduct(el.dataset.id)},
   openDeal:function(el){openProduct(el.dataset.id,el.dataset.plan)},
   quickAdd:function(el){var p=product(el.dataset.id);if(!p)return;if(p.plans.length>1||prodOut(p)){openProduct(p.id);return}addToCart(p.id,p.plans[0].id);toast('انضاف '+p.name+' للسلة','عرض السلة','openCart')},
   pickPlan:function(el){S.sel.plan=el.dataset.id;S.psheet.set(productSheetHTML())},

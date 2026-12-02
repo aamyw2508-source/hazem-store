@@ -54,7 +54,7 @@ for p in CAT['products']:
     lead = c.get('lead') or (p.get('desc') or '').strip().split('\n')[0][:260] or (f"{name} من {STORE} بأسعار بالشيكل ودفع محلي، وتفعيل على واتساب." + (f" {p['note']}." if p.get('note') else ''))
     feats = c.get('features') or [f for f in (p.get('features') or []) if f][:8]
     out_all = bool(p.get('soldOut'))
-    plans = [{'name': clean(pl.get('name') or name), 'price': float(pl.get('price') or 0), 'compare': float(pl.get('compare') or 0), 'war': pl.get('war') or '', 'acct': pl.get('acct') or p.get('acct') or '', 'out': out_all or bool(pl.get('out'))} for pl in p['plans'] if (pl.get('price') or 0) > 0]
+    plans = [{'id': str(pl.get('id') or ''), 'name': clean(pl.get('name') or name), 'price': float(pl.get('price') or 0), 'compare': float(pl.get('compare') or 0), 'war': pl.get('war') or '', 'acct': pl.get('acct') or p.get('acct') or '', 'out': out_all or bool(pl.get('out'))} for pl in p['plans'] if (pl.get('price') or 0) > 0]
     if not plans: continue
     ITEMS.append({'id': p['id'], 'slug': slug_for(p), 'name': name, 'ar': ar, 'cat': cat, 'domain': c.get('domain') or p.get('domain') or '', 'kw': c.get('kw') or '، '.join(kw), 'lead': lead, 'features': feats, 'plans': plans, 'social': cat == 'خدمات السوشال ميديا' or p.get('cat') == 'social', 'sort': p.get('sort') or 0, 'catid': p.get('cat') or ''})
 def lo(it): return min(x['price'] for x in it['plans'] if not x['out']) if any(not x['out'] for x in it['plans']) else min(x['price'] for x in it['plans'])
@@ -65,7 +65,7 @@ def revs_for(it):
     return [r for r in CAT['reviews'] if any(k in (r.get('product') or '').lower() for k in keys)]
 
 # ---------- page shell ----------
-def shell(title, desc, path, body, kw='', ld=None):
+def shell(title, desc, path, body, kw='', ld=None, wide=False):
     url = SITE + path
     ldj = ('<script type="application/ld+json">%s</script>' % json.dumps(ld, ensure_ascii=False)) if ld else ''
     return f"""<!doctype html>
@@ -95,7 +95,7 @@ def shell(title, desc, path, body, kw='', ld=None):
 </head>
 <body>
 <header class="hdr"><div class="wrap"><a class="brand" href="/"><img src="/logo.png" alt="" width="40" height="40">{STORE}</a><a class="btn pri" href="/#products">تسوّق الاشتراكات</a></div></header>
-<main class="wrap">
+<main class="wrap{' wide' if wide else ''}">
 {body}
 </main>
 <footer class="foot"><div class="wrap"><nav aria-label="روابط"><a href="/">المتجر</a><a href="/about/">عن حازم ستور</a><a href="/guide/">دليل الاشتراكات من فلسطين</a><a href="/guarantee.html">الضمان والاسترجاع</a><a href="/terms.html">شروط الاستخدام</a><a href="/privacy.html">سياسة الخصوصية</a><a href="{wa_link('مرحباً حازم ستور')}" target="_blank" rel="noopener">واتساب {WA_PRETTY}</a></nav><span>© {YEAR} {STORE} {STORE_EN}. أسماء التطبيقات وشعاراتها ملك لأصحابها، وحازم ستور مش تابع إلهم.</span></div></footer>
@@ -103,25 +103,47 @@ def shell(title, desc, path, body, kw='', ld=None):
 </html>
 """
 
-def plan_html(it, x, wa):
-    tags = []
-    if x['out']: tags.append('<small class="w">نفدت الكمية حالياً</small>')
-    if x['war'] == 'yes': tags.append('<small class="y">مع ضمان طول المدة</small>')
-    elif x['war'] == 'no': tags.append('<small>بدون ضمان</small>')
-    if x['acct'] == 'login': tags.append('<small class="w">على إيميلك الشخصي</small>')
-    elif x['acct'] == 'email': tags.append('<small class="w">دعوة على إيميلك</small>')
-    btn = f'<a class="btn" href="{E(wa)}" target="_blank" rel="noopener">اسأل</a>' if x['out'] else f'<a class="btn pri" href="/#p-{E(it["id"])}">اطلب</a>'
-    return f'<div class="plan{" out" if x["out"] else ""}"><span class="n">{E(x["name"])}{"".join(tags)}</span><span class="p">{fmt(x["price"])} ₪</span>{btn}</div>'
+def tags_of(x):
+    t = []
+    if x['out']: t.append(('w', 'نفدت الكمية حالياً'))
+    if x['war'] == 'yes': t.append(('y', 'مع ضمان طول المدة'))
+    elif x['war'] == 'no': t.append(('', 'بدون ضمان'))
+    if x['acct'] == 'login': t.append(('w', 'على إيميلك الشخصي'))
+    elif x['acct'] == 'email': t.append(('w', 'دعوة على إيميلك'))
+    return t
 
-LIVE_JS = r"""<script>
-(function(){var box=document.getElementById('live'),pid=box.dataset.id;
-function fv(v){if(!v)return null;if('stringValue' in v)return v.stringValue;if('integerValue' in v)return +v.integerValue;if('doubleValue' in v)return v.doubleValue;if('booleanValue' in v)return v.booleanValue;if('nullValue' in v)return null;if('timestampValue' in v)return Date.parse(v.timestampValue);if('arrayValue' in v)return (v.arrayValue.values||[]).map(fv);if('mapValue' in v){var o={},f=v.mapValue.fields||{};for(var k in f)o[k]=fv(f[k]);return o}return null}
+def plan_html(it, x, i, sel, cheap):
+    tg = ''.join(f'<small class="{c}">{E(s)}</small>' for c, s in tags_of(x))
+    cmp_ = f'<s>{fmt(x["compare"])}</s>' if x['compare'] > x['price'] else ''
+    best = '<em class="pc-best">الأرخص</em>' if cheap and x['price'] == cheap and not x['out'] else ''
+    on = i == sel
+    return (f'<button type="button" class="pc{" on" if on else ""}{" out" if x["out"] else ""}" role="radio" aria-checked="{"true" if on else "false"}"{" disabled" if x["out"] else ""} data-i="{i}">{best}'
+            f'<span class="pc-t"><b>{E(x["name"])}</b><i class="pc-ck" aria-hidden="true"></i></span>{tg}'
+            f'<span class="pc-p">{cmp_}<b>{fmt(x["price"])}</b><u>₪</u></span></button>')
+
+PAGE_JS = r"""<script>
+(function(){var box=document.getElementById('live'),pid=box.dataset.id,wa=box.dataset.wa,P=JSON.parse(box.dataset.plans),sel=-1;
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function fmt(n){n=+n||0;return (Math.round(n*100)/100).toLocaleString('en-US')}
+function fv(v){if(!v)return null;if('stringValue' in v)return v.stringValue;if('integerValue' in v)return +v.integerValue;if('doubleValue' in v)return v.doubleValue;if('booleanValue' in v)return v.booleanValue;if('nullValue' in v)return null;if('timestampValue' in v)return Date.parse(v.timestampValue);if('arrayValue' in v)return (v.arrayValue.values||[]).map(fv);if('mapValue' in v){var o={},f=v.mapValue.fields||{};for(var k in f)o[k]=fv(f[k]);return o}return null}
+function first(){for(var i=0;i<P.length;i++)if(!P[i].out)return i;return -1}
+function tags(x){var t=[];if(x.out)t.push(['w','نفدت الكمية حالياً']);if(x.war==='yes')t.push(['y','مع ضمان طول المدة']);else if(x.war==='no')t.push(['','بدون ضمان']);if(x.acct==='login')t.push(['w','على إيميلك الشخصي']);else if(x.acct==='email')t.push(['w','دعوة على إيميلك']);return t}
+function render(){if(sel<0||!P[sel]||P[sel].out)sel=first();
+  var low=0,av=0;P.forEach(function(x){if(!x.out){av++;if(!low||x.price<low)low=x.price}});
+  box.className='pcards'+(P.length<2?' one':'');
+  box.innerHTML=P.map(function(x,i){var on=i===sel,cmp=x.compare>x.price?'<s>'+fmt(x.compare)+'</s>':'';
+    return '<button type="button" class="pc'+(on?' on':'')+(x.out?' out':'')+'" role="radio" aria-checked="'+on+'"'+(x.out?' disabled':'')+' data-i="'+i+'">'+(av>1&&!x.out&&x.price===low?'<em class="pc-best">الأرخص</em>':'')+'<span class="pc-t"><b>'+esc(x.name)+'</b><i class="pc-ck" aria-hidden="true"></i></span>'+tags(x).map(function(t){return '<small class="'+t[0]+'">'+esc(t[1])+'</small>'}).join('')+'<span class="pc-p">'+cmp+'<b>'+fmt(x.price)+'</b><u>₪</u></span></button>'}).join('');
+  var x=P[sel],href=x?'/#p-'+encodeURIComponent(pid)+'~'+encodeURIComponent(x.id):wa;
+  document.querySelectorAll('[data-sum-name]').forEach(function(e){e.textContent=x?x.name:'نفدت الكمية'});
+  document.querySelectorAll('[data-sum-price]').forEach(function(e){e.textContent=x?fmt(x.price):'—'});
+  document.querySelectorAll('[data-cta]').forEach(function(a){a.href=href;a.textContent=x?'اطلب الآن':'اسأل إمتى بيتوفر';if(!x){a.target='_blank';a.rel='noopener'}else{a.removeAttribute('target')}})}
+box.addEventListener('click',function(e){var b=e.target.closest('.pc');if(!b||b.disabled)return;sel=+b.dataset.i;render()});
+document.addEventListener('click',function(e){var a=e.target.closest('[data-cta]');if(a&&a.getAttribute('href').indexOf('/#p-')===0)try{sessionStorage.setItem('hzPg','1')}catch(x){}});
 fetch('https://firestore.googleapis.com/v1/projects/__PROJECT__/databases/(default)/documents/products/'+encodeURIComponent(pid)+'?key=__KEY__').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){var p=fv({mapValue:d});
-  if(!p||p.active===false||!p.plans||!p.plans.length)return;
-  box.innerHTML='<div class="plans">'+p.plans.map(function(pl){var acct=pl.acct||p.acct||'';var tags=[],out=!!(p.soldOut||pl.out);if(out)tags.push('<small class="w">نفدت الكمية حالياً</small>');if(pl.war==='yes')tags.push('<small class="y">مع ضمان طول المدة</small>');else if(pl.war==='no')tags.push('<small>بدون ضمان</small>');if(acct==='login')tags.push('<small class="w">على إيميلك الشخصي</small>');else if(acct==='email')tags.push('<small class="w">دعوة على إيميلك</small>');
-    return '<div class="plan'+(out?' out':'')+'"><span class="n">'+esc(pl.name||p.name)+tags.join('')+'</span><span class="p">'+fmt(pl.price)+' ₪</span>'+(out?'<a class="btn" href="'+box.dataset.wa+'" target="_blank" rel="noopener">اسأل</a>':'<a class="btn pri" href="/#p-'+pid+'">اطلب</a>')+'</div>'}).join('')+'</div>'}).catch(function(){})})();
+  if(!p||p.active===false||!p.plans||!p.plans.length)return;var keep=P[sel]&&P[sel].id;
+  P=p.plans.filter(function(pl){return pl&&pl.price>0}).map(function(pl){return {id:pl.id,name:pl.name||p.name,price:pl.price,compare:pl.compare||0,war:pl.war||'',acct:pl.acct||p.acct||'',out:!!(p.soldOut||pl.out)}});
+  sel=-1;P.forEach(function(x,i){if(x.id===keep&&!x.out)sel=i});render()}).catch(function(){});
+render()})();
 </script>""".replace('__PROJECT__', PROJECT).replace('__KEY__', API_KEY)
 
 STORE_ID = SITE + '/#store'
@@ -149,22 +171,36 @@ def product_page(it):
           {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]}
     icon = ('<img src="https://www.google.com/s2/favicons?domain=%s&sz=128" alt="" width="50" height="50" referrerpolicy="no-referrer">' % E(it['domain'])) if it['domain'] else '<b class="ic-l">%s</b>' % E(name[0])
     rv_html = ('<h2>تجارب الزباين</h2><div class="rv">' + ''.join(f'<blockquote><span class="stars" aria-label="{r["rating"]} من 5">{"★" * int(r["rating"])}{"☆" * (5 - int(r["rating"]))}</span><p style="margin:6px 0 0">{E(r["text"])}</p><cite>{E(r["name"] or "زبون")}{(" · " + r["at"]) if r["at"] else ""}</cite></blockquote>' for r in rv[:3] if r['text']) + '</div>') if rv else ''
+    avail_p = [x for x in it['plans'] if not x['out']]
+    sel0 = next((i for i, x in enumerate(it['plans']) if not x['out']), -1)
+    cheap = min((x['price'] for x in avail_p), default=0) if len(avail_p) > 1 else 0
+    sx = it['plans'][sel0] if sel0 >= 0 else None
+    cta_href = f"/#p-{quote(it['id'])}~{quote(sx['id'])}" if sx and sx['id'] else (f"/#p-{quote(it['id'])}" if sx else wa)
+    plans_json = json.dumps([{k: x[k] for k in ('id', 'name', 'price', 'compare', 'war', 'acct', 'out')} for x in it['plans']], ensure_ascii=False)
+    chips = ''.join(f'<span>{t}</span>' for t in ('تفعيل سريع', 'دفع بالشيكل', 'دعم على واتساب'))
     body = f"""<p class="crumbs"><a href="/">{STORE}</a> › <a href="/#products">{E(it['cat'])}</a> › {E(name)}</p>
-<section class="hero"><span class="ic">{icon}</span><div><h1>{E(title.split(' | ')[0])}</h1><p>{E(it['lead'])}</p></div>
-<div class="cta"><a class="btn pri" href="/#p-{E(it['id'])}">اطلب الآن</a><a class="btn wa" href="{E(wa)}" target="_blank" rel="noopener">اسأل على واتساب</a></div></section>
-<h2>المدد والأسعار</h2>
-<div id="live" data-id="{E(it['id'])}" data-wa="{E(wa)}"><div class="plans">{''.join(plan_html(it, x, wa) for x in it['plans'])}</div></div>
-<p class="muted" style="font-size:13px;margin:8px 0 0">الأسعار بالشيكل، محدّثة بتاريخ {DATE}.</p>
+<div class="pg">
+<section class="phero"><span class="ic">{icon}</span><div class="pht"><span class="pcat">{E(it['cat'])}</span><h1>{E(title.split(' | ')[0])}</h1></div><p class="pld">{E(it['lead'])}</p><div class="pchips">{chips}</div></section>
+<aside class="buy" id="buy"><div class="buy-h"><h2>اختار اشتراكك</h2><span>{len(it['plans'])} {'خيار' if len(it['plans']) == 1 else 'خيارات'}</span></div>
+<div id="live" class="pcards{' one' if len(it['plans']) < 2 else ''}" role="radiogroup" aria-label="المدد" data-id="{E(it['id'])}" data-wa="{E(wa)}" data-plans="{E(plans_json)}">{''.join(plan_html(it, x, i, sel0, cheap) for i, x in enumerate(it['plans']))}</div>
+<div class="sum"><div><small>اخترت</small><b data-sum-name>{E(sx['name']) if sx else 'نفدت الكمية'}</b></div><div class="sum-p"><small>المجموع</small><b><span data-sum-price>{fmt(sx['price']) if sx else '—'}</span> <u>₪</u></b></div></div>
+<a class="btn pri big" data-cta href="{E(cta_href)}">{'اطلب الآن' if sx else 'اسأل إمتى بيتوفر'}</a>
+<a class="btn wao" href="{E(wa)}" target="_blank" rel="noopener">اسأل على واتساب</a>
+<p class="paym"><small>طرق الدفع</small>{''.join('<span>%s</span>' % E(m) for m in PAY)}</p>
+<p class="muted upd">الأسعار بالشيكل، محدّثة بتاريخ {DATE}.</p></aside>
+<div class="prest">
 {('<h2>شو بتاخد مع %s</h2><ul class="feat">%s</ul>' % (E(name), ''.join('<li>%s</li>' % E(f) for f in it['features']))) if it['features'] else ''}
 <h2>كيف تطلب؟</h2>
-<ol class="steps"><li><b>اختار المدة</b><span>من المتجر، وشوف جنب كل مدة إذا عليها ضمان وكيف بتتفعّل.</span></li><li><b>ادفع وأثبت الدفع</b><span>{E(PAY_TXT)}، واكتب بيانات الحوالة أو ارفع سكرين.</span></li><li><b>استلم التفعيل</b><span>بنفعّلك وبنبعتلك التفاصيل على واتساب أول ما نتأكد من الدفع.</span></li></ol>
+<ol class="steps"><li><b>اختار المدة</b><span>وشوف جنب كل مدة إذا عليها ضمان وكيف بتتفعّل.</span></li><li><b>ادفع وأثبت الدفع</b><span>{E(PAY_TXT)}، واكتب بيانات الحوالة أو ارفع سكرين.</span></li><li><b>استلم التفعيل</b><span>بنفعّلك وبنبعتلك التفاصيل على واتساب وبحسابك بالموقع.</span></li></ol>
 {rv_html}
 <h2>أسئلة شائعة</h2>
 {''.join('<details><summary>%s</summary><p>%s</p></details>' % (E(q), E(a)) for q, a in faq)}
 <h2>اشتراكات ثانية</h2>
 <nav class="rel">{''.join('<a href="/%s/">%s</a>' % (x['slug'], E(x['name'])) for x in same)}</nav>
-{LIVE_JS}"""
-    return shell(title, desc, f'/{slug}/', body, (it['kw'] + f', {STORE}, {STORE_EN}').strip(', '), ld)
+</div></div>
+<div class="sbar"><div><small>المجموع</small><b><span data-sum-price>{fmt(sx['price']) if sx else '—'}</span> <u>₪</u></b></div><a class="btn pri" data-cta href="{E(cta_href)}">{'اطلب الآن' if sx else 'اسأل إمتى بيتوفر'}</a></div>
+{PAGE_JS}"""
+    return shell(title, desc, f'/{slug}/', body, (it['kw'] + f', {STORE}, {STORE_EN}').strip(', '), ld, wide=True)
 
 def doc_page(path, title, desc, inner, ld=None):
     return shell(f'{title} | {STORE}', desc, path, f'<article class="doc"><h1>{E(title)}</h1><p class="muted">آخر تحديث: {DATE}</p>{inner}</article>', '', ld)
@@ -192,7 +228,8 @@ GUIDE = f"""<p>كثير ناس بفلسطين بدهم ChatGPT Plus أو Canva P
 def home_block():
     n = len(ITEMS)
     faq = faq_common('الاشتراك')
-    return (f'<!--seo:start--><div class="seo-pre" style="max-width:960px;margin:0 auto;padding:28px 16px 48px;font-family:Alexandria,system-ui,sans-serif;color:#0a1640;line-height:1.8">'
+    slugs = json.dumps({it['id']: it['slug'] for it in ITEMS}, ensure_ascii=False).replace('<', '')
+    return (f'<!--seo:start--><script>window.HZ_SLUGS={slugs}</script><div class="seo-pre" style="max-width:960px;margin:0 auto;padding:28px 16px 48px;font-family:Alexandria,system-ui,sans-serif;color:#0a1640;line-height:1.8">'
             f'<h1 style="font-size:26px;margin:0 0 8px">{STORE} {STORE_EN}: متجر اشتراكات رقمية في فلسطين</h1>'
             f'<p>{n} اشتراك وخدمة رقمية بأسعار بالشيكل: ' + '، '.join(E(it['name']) for it in sorted(ITEMS, key=lambda x: x['sort'])[:14]) + f' وغيرها. الدفع بـ{E(PAY_TXT)}، والتفعيل على واتساب وبحسابك بالموقع.</p>'
             '<h2 style="font-size:20px">الاشتراكات والأسعار</h2><ul>' + ''.join(f'<li><a href="/{it["slug"]}/">{E(it["name"])}</a> ({E(it["cat"])}): ' + '، '.join(f'{E(x["name"])} {fmt(x["price"])} ₪' for x in it['plans'][:4]) + ('…' if len(it['plans']) > 4 else '') + '</li>' for it in sorted(ITEMS, key=lambda x: x['sort'])) + '</ul>'
