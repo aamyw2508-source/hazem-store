@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-11-28T20:22:38Z",
+ "fetchedAt": "2026-12-02T22:46:52Z",
  "storeName": "حازم ستور",
  "cats": [
   {
@@ -156,7 +156,7 @@
      "price": 75,
      "compare": 0,
      "war": "",
-     "out": true,
+     "out": false,
      "instant": false,
      "acct": "none"
     }
@@ -300,8 +300,8 @@
    "plans": [
     {
      "id": "1m",
-     "name": "شهر",
-     "price": 20,
+     "name": "شهر 1600 نقطة",
+     "price": 15,
      "compare": 0,
      "war": "yes",
      "out": false,
@@ -320,10 +320,10 @@
     },
     {
      "id": "tnwfaw",
-     "name": "1 سنة",
-     "price": 140,
+     "name": "7 ايام 1200 نقطة",
+     "price": 7,
      "compare": 0,
-     "war": "",
+     "war": "yes",
      "out": true,
      "instant": false,
      "acct": "none"
