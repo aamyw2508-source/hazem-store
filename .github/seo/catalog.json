@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-02T22:46:52Z",
+ "fetchedAt": "2026-12-03T07:54:39Z",
  "storeName": "حازم ستور",
  "cats": [
   {
@@ -240,7 +240,7 @@
    "id": "gemini",
    "name": "Gemini",
    "cat": "ai",
-   "desc": "اشتراك Gemini Pro من Google: نماذج Gemini المتقدمة ومزاياها داخل تطبيقات Google.",
+   "desc": "اشتراك Gemini plus من Google: نماذج Gemini المتقدمة ومزاياها داخل تطبيقات Google.",
    "features": [
     "Gemini بأقوى نماذجه وحدود استخدام أعلى",
     "البحث المعمّق Deep Research",
@@ -248,7 +248,7 @@
     "NotebookLM بحدود أعلى للدراسة والملخصات",
     "مساحة تخزين ضخمة على Google One للصور والملفات"
    ],
-   "keywords": "جيميني برو، جوجل جيميني",
+   "keywords": "جيميني بلس، جوجل جيميني",
    "note": "",
    "domain": "gemini.google.com",
    "active": true,
@@ -314,7 +314,7 @@
      "price": 70,
      "compare": 0,
      "war": "yes",
-     "out": true,
+     "out": false,
      "instant": false,
      "acct": "none"
     },
@@ -324,7 +324,7 @@
      "price": 7,
      "compare": 0,
      "war": "yes",
-     "out": true,
+     "out": false,
      "instant": false,
      "acct": "none"
     }
