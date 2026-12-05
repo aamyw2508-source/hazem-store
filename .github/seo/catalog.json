@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-03T07:54:39Z",
+ "fetchedAt": "2026-12-05T20:43:49Z",
  "storeName": "حازم ستور",
  "cats": [
   {
@@ -227,7 +227,7 @@
     {
      "id": "9gx14l",
      "name": "كانفا برو",
-     "price": 33,
+     "price": 20,
      "compare": 0,
      "war": "yes",
      "out": false,
@@ -268,7 +268,7 @@
     },
     {
      "id": "h4v3og",
-     "name": "GEMIMI PLUS 12 MONTH",
+     "name": "GEMIMI PLUS 6 MONTH",
      "price": 20,
      "compare": 0,
      "war": "no",
@@ -311,7 +311,7 @@
     {
      "id": "6m",
      "name": "6 أشهر",
-     "price": 70,
+     "price": 60,
      "compare": 0,
      "war": "yes",
      "out": false,
