@@ -43,6 +43,7 @@ def slug_for(p):
     m = re.match(r'^([a-z][a-z0-9-]{3,})-[a-z0-9]{4}$', s)   # ids made from the name + a random tail
     if m and m.group(1) not in TAKEN: s = m.group(1)
     return s or 'p-' + hashlib.md5(p['id'].encode()).hexdigest()[:6]
+NO_FEATS = {'gemini'}   # products whose page shows no feature list (the promises vary by plan and are not ours to make)
 ITEMS = []
 for p in CAT['products']:
     if p.get('active') is False or not p.get('plans') or p.get('where') == 'bot': continue  # bot-only products stay off the site
@@ -52,7 +53,7 @@ for p in CAT['products']:
     ar = c.get('ar') or NEW_AR.get(p['id']) or next((k for k in kw if re.search('[؀-ۿ]', k)), name)
     cat = c.get('cat') or CATS.get(p.get('cat') or '', 'اشتراكات ثانية')
     lead = c.get('lead') or (p.get('desc') or '').strip().split('\n')[0][:260] or (f"{name} من {STORE} بأسعار بالشيكل ودفع محلي، وتفعيل على واتساب." + (f" {p['note']}." if p.get('note') else ''))
-    feats = c.get('features') or [f for f in (p.get('features') or []) if f][:8]
+    feats = [] if p['id'] in NO_FEATS else (c.get('features') or [f for f in (p.get('features') or []) if f][:8])
     out_all = bool(p.get('soldOut'))
     plans = [{'id': str(pl.get('id') or ''), 'name': clean(pl.get('name') or name), 'price': float(pl.get('price') or 0), 'compare': float(pl.get('compare') or 0), 'war': pl.get('war') or '', 'acct': pl.get('acct') or p.get('acct') or '', 'out': out_all or bool(pl.get('out'))} for pl in p['plans'] if (pl.get('price') or 0) > 0]
     if not plans: continue
