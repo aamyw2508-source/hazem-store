@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-05T20:43:49Z",
+ "fetchedAt": "2026-12-08T02:22:05Z",
  "storeName": "حازم ستور",
  "cats": [
   {
@@ -238,7 +238,7 @@
   },
   {
    "id": "gemini",
-   "name": "Gemini",
+   "name": "Gemini plus 6 months",
    "cat": "ai",
    "desc": "اشتراك Gemini plus من Google: نماذج Gemini المتقدمة ومزاياها داخل تطبيقات Google.",
    "features": [
@@ -256,16 +256,6 @@
    "sort": 5,
    "badge": "",
    "plans": [
-    {
-     "id": "18m",
-     "name": "شهر gemini pro 18",
-     "price": 20,
-     "compare": 0,
-     "war": "no",
-     "out": true,
-     "instant": false,
-     "acct": "none"
-    },
     {
      "id": "h4v3og",
      "name": "GEMIMI PLUS 6 MONTH",
@@ -952,26 +942,6 @@
    "sort": 25,
    "badge": "",
    "plans": [
-    {
-     "id": "c9j2ht",
-     "name": "شهر (خاص)",
-     "price": 20,
-     "compare": 0,
-     "war": "yes",
-     "out": false,
-     "instant": false,
-     "acct": "none"
-    },
-    {
-     "id": "4rk3co",
-     "name": "3 اشهر (خاص)",
-     "price": 45,
-     "compare": 0,
-     "war": "yes",
-     "out": false,
-     "instant": false,
-     "acct": "login"
-    },
     {
      "id": "66cpek",
      "name": "3 اشهر ( مشترك)",
