@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-10T03:23:22Z",
+ "fetchedAt": "2026-12-10T23:11:49Z",
  "storeName": "حازم ستور",
  "cats": [
   {
@@ -238,7 +238,7 @@
   },
   {
    "id": "gemini",
-   "name": "جيميناي بلس 6 اشهر",
+   "name": "Gemini Pro",
    "cat": "ai",
    "desc": "اشتراك Gemini plus من Google: نماذج Gemini المتقدمة ومزاياها داخل تطبيقات Google.",
    "features": [
@@ -258,10 +258,10 @@
    "plans": [
     {
      "id": "h4v3og",
-     "name": "GEMIMI PLUS 6 MONTH",
+     "name": "جيميناي برو 1 شهر",
      "price": 20,
      "compare": 0,
-     "war": "no",
+     "war": "yes",
      "out": false,
      "instant": false,
      "acct": "email"
