@@ -297,7 +297,7 @@ void printLevelOrder(const MyAVL& tree) {
     q.push(tree.root);
     int level = 0;
     while (!q.empty()) {
-        int levelSize = q.size();                  // number of nodes in this level
+        int levelSize = (int)q.size();             // number of nodes in this level
         cout << "Level " << level << ": ";
         for (int i = 0; i < levelSize; i++) {
             NODE* p = q.front();
