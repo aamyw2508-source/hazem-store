@@ -265,22 +265,22 @@ int MyAVL::countNodesInRange(int low, int high) const {
     return countInRange(root, low, high);
 }
 
-// Returns the height of subroot, and sets ok = false if any stored bf is wrong
-int MyAVL::checkBalanced(NODE* subroot, bool& ok) const {
+// Returns the height of subroot, and sets balanced = false if any stored bf is wrong
+int MyAVL::checkBalanced(NODE* subroot, bool& balanced) const {
     if (subroot == nullptr)
         return 0;
-    int HL = checkBalanced(subroot->left, ok);
-    int HR = checkBalanced(subroot->right, ok);
+    int HL = checkBalanced(subroot->left, balanced);
+    int HR = checkBalanced(subroot->right, balanced);
     int realBF = HL - HR;
     if (subroot->bf != realBF || realBF < -1 || realBF > 1)
-        ok = false;
+        balanced = false;
     return (HL > HR) ? (HL + 1) : (HR + 1);
 }
 
 bool MyAVL::isBalanced() const {
-    bool ok = true;
-    checkBalanced(root, ok);
-    return ok;
+    bool balanced = true;
+    checkBalanced(root, balanced);
+    return balanced;
 }
 
 // =====================================================================

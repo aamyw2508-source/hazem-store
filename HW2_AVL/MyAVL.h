@@ -22,7 +22,7 @@ private:
     void inOrder(NODE* subroot) const;
     void kthSmallest(NODE* subroot, int k, int& counter, int& result) const;
     int countInRange(NODE* subroot, int low, int high) const;
-    int checkBalanced(NODE* subroot, bool& ok) const;
+    int checkBalanced(NODE* subroot, bool& balanced) const;
     NODE* copyTree(NODE* subroot) const;          // recursive deep copy
     void destroyTree(NODE* subroot);              // post-order delete
 
