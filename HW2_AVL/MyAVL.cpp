@@ -325,7 +325,8 @@ istream& operator>>(istream& in, MyAVL& tree) {
     int n;
     if (!(in >> n))
         return in;
-    in.ignore(1000, '\n');                        // skip the rest of the first line
+    string restOfLine;
+    getline(in, restOfLine);                       // skip the rest of the first line
 
     int value;
     for (int i = 0; i < n; i++) {
