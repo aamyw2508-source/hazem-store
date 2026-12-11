@@ -322,14 +322,13 @@ istream& operator>>(istream& in, MyAVL& tree) {
     tree.destroyTree(tree.root);                   // build a new tree
     tree.root = nullptr;
 
-    int n;
-    if (!(in >> n))
-        return in;
+    int n = 0;
+    in >> n;                                       // number of nodes
     string restOfLine;
     getline(in, restOfLine);                       // skip the rest of the first line
 
-    int value;
     for (int i = 0; i < n; i++) {
+        int value;
         if (in >> value)
             tree.insertData(value);
     }
