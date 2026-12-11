@@ -325,20 +325,12 @@ istream& operator>>(istream& in, MyAVL& tree) {
     int n;
     if (!(in >> n))
         return in;
+    in.ignore(1000, '\n');                        // skip the rest of the first line
 
-    int count = 0, value;
-    while (count < n) {
-        if (in >> value) {
+    int value;
+    for (int i = 0; i < n; i++) {
+        if (in >> value)
             tree.insertData(value);
-            count++;
-        }
-        else {
-            if (in.eof())
-                break;
-            in.clear();                            // skip a non-numeric word
-            string word;
-            in >> word;
-        }
     }
     return in;
 }
