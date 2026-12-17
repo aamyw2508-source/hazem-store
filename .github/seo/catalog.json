@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-15T14:13:02Z",
+ "fetchedAt": "2026-12-17T06:13:24Z",
  "storeName": "حازم ستور",
  "cats": [
   {
@@ -378,7 +378,7 @@
    "note": "",
    "domain": "duolingo.com",
    "active": true,
-   "soldOut": false,
+   "soldOut": true,
    "sort": 8,
    "badge": "",
    "plans": [
