@@ -1,130 +1,150 @@
 {
+ "404.html": {
+  "d": "2026-12-20",
+  "h": "83d0142b3f355044"
+ },
  "about/index.html": {
-  "d": "2026-12-08",
-  "h": "27704f97b4ad3f26"
+  "d": "2026-12-20",
+  "h": "87ffd5d9c7c2bf0e"
  },
  "adobe-express/index.html": {
-  "d": "2026-12-02",
-  "h": "ccef333d8f4f2990"
+  "d": "2026-12-20",
+  "h": "e0a9d55448c4482a"
+ },
+ "ai-subscriptions/index.html": {
+  "d": "2026-12-20",
+  "h": "8ebaaba83c767c1c"
  },
  "autodesk/index.html": {
-  "d": "2026-12-02",
-  "h": "6663838fe4d88015"
+  "d": "2026-12-20",
+  "h": "d9bc6e9a50a2628a"
  },
  "canva-pro/index.html": {
-  "d": "2026-12-05",
-  "h": "ad7cf62f0b8679c7"
+  "d": "2026-12-20",
+  "h": "51aa2a8bf35276c1"
  },
  "capcut-pro/index.html": {
-  "d": "2026-12-05",
-  "h": "26fa0be4caaeee1e"
+  "d": "2026-12-20",
+  "h": "7383fe40a79f23be"
  },
  "chatgpt-plus/index.html": {
-  "d": "2026-12-10",
-  "h": "4ad504015b6912ba"
+  "d": "2026-12-20",
+  "h": "1f89938b14a538ce"
  },
  "claude-pro/index.html": {
-  "d": "2026-12-02",
-  "h": "fcfc39d129739eff"
+  "d": "2026-12-20",
+  "h": "87c0e0ef2d1f43a0"
+ },
+ "design-subscriptions/index.html": {
+  "d": "2026-12-20",
+  "h": "aa6f5e2bbcf902a4"
  },
  "duolingo/index.html": {
-  "d": "2026-12-17",
-  "h": "f8ff0e31a6d141fc"
+  "d": "2026-12-20",
+  "h": "22c3833d1ce6af26"
  },
  "esim/index.html": {
-  "d": "2026-12-02",
-  "h": "0abc0c0f8fa9317e"
+  "d": "2026-12-20",
+  "h": "67bae40be95c7dc6"
  },
  "facebook-instagram-ads/index.html": {
-  "d": "2026-12-02",
-  "h": "eaf7c048d73836a8"
+  "d": "2026-12-20",
+  "h": "a78c6f04ba010ae9"
  },
  "gemini-pro/index.html": {
-  "d": "2026-12-10",
-  "h": "67122ea8d39b387c"
+  "d": "2026-12-20",
+  "h": "c9fcb3d02f85b6d9"
  },
  "grok/index.html": {
-  "d": "2026-12-15",
-  "h": "d35f636db50385d9"
+  "d": "2026-12-20",
+  "h": "e5eb02bf92c1fb52"
  },
  "guarantee.html": {
   "d": "2026-12-02",
   "h": "fbda1ce48d22726d"
  },
  "guide/index.html": {
-  "d": "2026-12-08",
-  "h": "ffea0a8fdf9a1a40"
+  "d": "2026-12-20",
+  "h": "e27635b0ed7a41d5"
  },
  "ilovepdf/index.html": {
-  "d": "2026-12-02",
-  "h": "4b032fad4986fe5b"
+  "d": "2026-12-20",
+  "h": "7248b47e93f41d70"
  },
  "index.html": {
-  "d": "2026-12-17",
-  "h": "eb6bc51afa4c4b7d"
+  "d": "2026-12-20",
+  "h": "76cbf99473bec57b"
  },
  "instagram-accounts/index.html": {
-  "d": "2026-12-02",
-  "h": "dc3837ba1e727235"
+  "d": "2026-12-20",
+  "h": "c24155eccd80d203"
  },
  "jetbrains/index.html": {
-  "d": "2026-12-02",
-  "h": "8aadcf13d646a35f"
+  "d": "2026-12-20",
+  "h": "001d3bfa0de6dc7c"
  },
  "llms.txt": {
-  "d": "2026-12-10",
-  "h": "ff519573b7abca31"
+  "d": "2026-12-20",
+  "h": "9ba0af93679f935b"
  },
  "meta-verified/index.html": {
-  "d": "2026-12-02",
-  "h": "85eb067b162eed35"
+  "d": "2026-12-20",
+  "h": "9d143e35cdafb2b4"
  },
  "miro/index.html": {
-  "d": "2026-12-02",
-  "h": "e2295e14af7e2e62"
+  "d": "2026-12-20",
+  "h": "0e7d1cd897fde799"
  },
  "muse-ai/index.html": {
-  "d": "2026-12-02",
-  "h": "cb94d1aef2c5bdf2"
+  "d": "2026-12-20",
+  "h": "f3eb86c7552ec42e"
  },
  "notion/index.html": {
-  "d": "2026-12-02",
-  "h": "e6d89921c1db14f5"
+  "d": "2026-12-20",
+  "h": "5501f4006d83bb8d"
  },
  "office-365/index.html": {
-  "d": "2026-12-02",
-  "h": "432841326fa6c10d"
+  "d": "2026-12-20",
+  "h": "20abd87317b9e6dd"
  },
  "privacy.html": {
   "d": "2026-12-02",
   "h": "ffa6acec6e4b5ef8"
  },
+ "productivity-subscriptions/index.html": {
+  "d": "2026-12-20",
+  "h": "6fa9a8063b8c6a47"
+ },
  "shahid-vip/index.html": {
-  "d": "2026-12-08",
-  "h": "86c19bc55c6571db"
+  "d": "2026-12-20",
+  "h": "021ce635c2896840"
  },
  "snapchat-plus/index.html": {
-  "d": "2026-12-02",
-  "h": "c72f88c226e234e6"
+  "d": "2026-12-20",
+  "h": "11c67626fbe06774"
+ },
+ "social-media-services/index.html": {
+  "d": "2026-12-20",
+  "h": "0de7069c13310fe8"
  },
  "telegram-activation/index.html": {
-  "d": "2026-12-02",
-  "h": "945b9e4c7cefc9a1"
+  "d": "2026-12-20",
+  "h": "2a026112dfb403c9"
  },
  "telegram-us-number/index.html": {
-  "d": "2026-12-02",
-  "h": "84ca7214bbe77c14"
+  "d": "2026-12-20",
+  "h": "7f2c593b101557f6"
  },
  "terms.html": {
   "d": "2026-12-02",
   "h": "78c418e97c6c69d3"
  },
  "wispr-flow/index.html": {
-  "d": "2026-12-02",
-  "h": "d4806e50ab237fc1"
+  "d": "2026-12-20",
+  "h": "667866b6eb6b97dc"
  },
  "x-verified/index.html": {
-  "d": "2026-12-02",
-  "h": "470c576fe8f08d17"
+  "d": "2026-12-20",
+  "h": "35199463e7c87383"
  }
 }
