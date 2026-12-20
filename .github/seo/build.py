@@ -65,8 +65,26 @@ def revs_for(it):
     w0 = it['name'].split()[0]; keys = [k.lower() for k in {it['name'], it['ar']} | ({w0} if re.match(r'^[A-Za-z][A-Za-z0-9]{3,}$', w0) else set()) if len(k) > 2]
     return [r for r in CAT['reviews'] if any(k in (r.get('product') or '').lower() for k in keys)]
 
+# ---------- category hub pages ----------
+HUBS = {
+    'الذكاء الاصطناعي': ('ai-subscriptions', 'اشتراكات الذكاء الاصطناعي في فلسطين بالشيكل',
+        'اشتراكات أدوات الذكاء الاصطناعي المدفوعة بالشيكل، بدون ما تحتاج بطاقة دولية.'),
+    'التصميم والمونتاج': ('design-subscriptions', 'اشتراكات التصميم والمونتاج في فلسطين بالشيكل',
+        'اشتراكات برامج وتطبيقات التصميم والمونتاج بالشيكل، بدون ما تحتاج بطاقة دولية.'),
+    'التعليم والإنتاجية': ('productivity-subscriptions', 'اشتراكات التعليم والإنتاجية في فلسطين بالشيكل',
+        'اشتراكات أدوات التعلّم والعمل اليومي بالشيكل، بدون ما تحتاج بطاقة دولية.'),
+    'خدمات السوشال ميديا': ('social-media-services', 'خدمات السوشال ميديا في فلسطين بالشيكل',
+        'خدمات وحسابات واشتراكات للمنصات الاجتماعية بالشيكل، مع دفع محلي وتفعيل على واتساب.'),
+}
+def hub_for(cat):
+    h = HUBS.get(cat)
+    return h if h and sum(1 for i in ITEMS if i['cat'] == cat) >= 3 else None
+def hub_url(cat):
+    h = hub_for(cat); return f'/{h[0]}/' if h else '/#products'
+HUB_SLUGS = {h[0] for c, h in HUBS.items() if hub_for(c)}
+
 # ---------- page shell ----------
-def shell(title, desc, path, body, kw='', ld=None, wide=False):
+def shell(title, desc, path, body, kw='', ld=None, wide=False, noindex=False):
     url = SITE + path
     ldj = ('<script type="application/ld+json">%s</script>' % json.dumps(ld, ensure_ascii=False)) if ld else ''
     return f"""<!doctype html>
@@ -77,8 +95,7 @@ def shell(title, desc, path, body, kw='', ld=None, wide=False):
 <title>{E(title)}</title>
 <meta name="description" content="{E(desc)}">
 {('<meta name="keywords" content="%s">' % E(kw)) if kw else ''}
-<link rel="canonical" href="{url}">
-<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+{'<meta name="robots" content="noindex, follow">' if noindex else '<link rel="canonical" href="%s">\n<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">' % url}
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#060b1e" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
@@ -162,13 +179,14 @@ def product_page(it):
     others = [x for x in ITEMS if x['slug'] != slug]; same = [x for x in others if x['cat'] == it['cat']] + [x for x in others if x['cat'] != it['cat']]
     faq = faq_common(name); rv = revs_for(it)
     offer = {"@type": "AggregateOffer", "priceCurrency": "ILS", "lowPrice": fmt(lo(it)), "highPrice": fmt(hi(it)), "offerCount": len(it['plans']),
-             "availability": "https://schema.org/InStock" if avail(it) else "https://schema.org/OutOfStock", "url": SITE + f"/{slug}/", "seller": {"@type": "OnlineStore", "@id": STORE_ID, "name": STORE, "url": SITE + "/"}}
+             "availability": "https://schema.org/InStock" if avail(it) else "https://schema.org/OutOfStock", "url": SITE + f"/{slug}/", "seller": {"@type": "OnlineStore", "@id": STORE_ID, "name": STORE, "url": SITE + "/"},
+             "offers": [{"@type": "Offer", "name": x['name'], "price": fmt(x['price']), "priceCurrency": "ILS", "availability": "https://schema.org/OutOfStock" if x['out'] else "https://schema.org/InStock", "url": SITE + f"/{slug}/"} for x in it['plans']]}
     prod = {"@type": "Product", "@id": SITE + f"/{slug}/#product", "name": name, "alternateName": it['ar'], "description": it['lead'], "image": SITE + "/og-image.png", "url": SITE + f"/{slug}/", "category": it['cat'], "offers": offer}
     if len(rv) >= 2:
         prod["aggregateRating"] = {"@type": "AggregateRating", "ratingValue": round(sum(r['rating'] for r in rv) / len(rv), 1), "reviewCount": len(rv), "bestRating": 5, "worstRating": 1}
         prod["review"] = [{"@type": "Review", "author": {"@type": "Person", "name": r['name'] or 'زبون'}, "reviewRating": {"@type": "Rating", "ratingValue": r['rating'], "bestRating": 5}, "reviewBody": r['text'], **({"datePublished": r['at']} if r['at'] else {})} for r in rv[:5] if r['text']]
     ld = {"@context": "https://schema.org", "@graph": [prod,
-          {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": STORE, "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": it['cat'], "item": SITE + "/#products"}, {"@type": "ListItem", "position": 3, "name": name, "item": SITE + f"/{slug}/"}]},
+          {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": STORE, "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": it['cat'], "item": SITE + hub_url(it['cat'])}, {"@type": "ListItem", "position": 3, "name": name, "item": SITE + f"/{slug}/"}]},
           {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]}
     icon = ('<img src="https://www.google.com/s2/favicons?domain=%s&sz=128" alt="" width="50" height="50" referrerpolicy="no-referrer">' % E(it['domain'])) if it['domain'] else '<b class="ic-l">%s</b>' % E(name[0])
     rv_html = ('<h2>تجارب الزباين</h2><div class="rv">' + ''.join(f'<blockquote><span class="stars" aria-label="{r["rating"]} من 5">{"★" * int(r["rating"])}{"☆" * (5 - int(r["rating"]))}</span><p style="margin:6px 0 0">{E(r["text"])}</p><cite>{E(r["name"] or "زبون")}{(" · " + r["at"]) if r["at"] else ""}</cite></blockquote>' for r in rv[:3] if r['text']) + '</div>') if rv else ''
@@ -179,7 +197,7 @@ def product_page(it):
     cta_href = f"/#p-{quote(it['id'])}~{quote(sx['id'])}" if sx and sx['id'] else (f"/#p-{quote(it['id'])}" if sx else wa)
     plans_json = json.dumps([{k: x[k] for k in ('id', 'name', 'price', 'compare', 'war', 'acct', 'out')} for x in it['plans']], ensure_ascii=False)
     chips = ''.join(f'<span>{t}</span>' for t in ('تفعيل سريع', 'دفع بالشيكل', 'دعم على واتساب'))
-    body = f"""<p class="crumbs"><a href="/">{STORE}</a> › <a href="/#products">{E(it['cat'])}</a> › {E(name)}</p>
+    body = f"""<p class="crumbs"><a href="/">{STORE}</a> › <a href="{hub_url(it['cat'])}">{E(it['cat'])}</a> › {E(name)}</p>
 <div class="pg">
 <section class="phero"><span class="ic">{icon}</span><div class="pht"><span class="pcat">{E(it['cat'])}</span><h1>{E(title.split(' | ')[0])}</h1></div><p class="pld">{E(it['lead'])}</p><div class="pchips">{chips}</div></section>
 <aside class="buy" id="buy"><div class="buy-h"><h2>اختار اشتراكك</h2><span>{len(it['plans'])} {'خيار' if len(it['plans']) == 1 else 'خيارات'}</span></div>
@@ -197,7 +215,7 @@ def product_page(it):
 <h2>أسئلة شائعة</h2>
 {''.join('<details><summary>%s</summary><p>%s</p></details>' % (E(q), E(a)) for q, a in faq)}
 <h2>اشتراكات ثانية</h2>
-<nav class="rel">{''.join('<a href="/%s/">%s</a>' % (x['slug'], E(x['name'])) for x in same)}</nav>
+<nav class="rel">{''.join('<a href="/%s/"><bdi>%s</bdi></a>' % (x['slug'], E(x['name'])) for x in same)}</nav>
 </div></div>
 <div class="sbar"><div><small>المجموع</small><b><span data-sum-price>{fmt(sx['price']) if sx else '—'}</span> <u>₪</u></b></div><a class="btn pri" data-cta href="{E(cta_href)}">{'اطلب الآن' if sx else 'اسأل إمتى بيتوفر'}</a></div>
 {PAGE_JS}"""
@@ -209,7 +227,36 @@ def doc_page(path, title, desc, inner, ld=None):
 def cats_html(tag='h3'):
     groups = {}
     for it in sorted(ITEMS, key=lambda x: x['sort']): groups.setdefault(it['cat'], []).append(it)
-    return '<div class="cats">' + ''.join(f'<section><{tag}>{E(c)}</{tag}><ul>' + ''.join(f'<li><a href="/{it["slug"]}/"><span>{E(it["name"])}</span><b>من {fmt(lo(it))} ₪</b></a></li>' for it in its) + '</ul></section>' for c, its in groups.items()) + '</div>'
+    return '<div class="cats">' + ''.join(f'<section><{tag}>' + (f'<a href="{hub_url(c)}" style="color:inherit;text-decoration:none">{E(c)}</a>' if hub_for(c) else E(c)) + f'</{tag}><ul>' + ''.join(f'<li><a href="/{it["slug"]}/"><span><bdi>{E(it["name"])}</bdi></span><b>من {fmt(lo(it))} ₪</b></a></li>' for it in its) + '</ul></section>' for c, its in groups.items()) + '</div>'
+
+def hub_page(cat):
+    slug, h1, lead = HUBS[cat]
+    its = sorted([i for i in ITEMS if i['cat'] == cat], key=lambda x: x['sort'])
+    names = '، '.join(i['name'] for i in its[:6]) + (' وغيرها' if len(its) > 6 else '')
+    title = f'{h1} | {STORE}'
+    desc = f"{names} من {STORE}: أسعار بالشيكل، دفع بـ{PAY_TXT}، وتفعيل سريع على واتساب."[:300]
+    rows = ''.join(f'<li><a href="/{i["slug"]}/"><span><bdi>{E(i["name"])}</bdi></span><b>من {fmt(lo(i))} ₪</b></a></li>' for i in its)
+    others = ''.join(f'<a href="/{h[0]}/">{E(c)}</a>' for c, h in HUBS.items() if c != cat and hub_for(c))
+    body = f"""<p class="crumbs"><a href="/">{STORE}</a> › {E(cat)}</p>
+<article class="doc"><h1>{E(h1)}</h1><p class="muted">آخر تحديث: {DATE}</p>
+<p>{E(lead)} هون {len(its)} اشتراك، كل واحد إله صفحة فيها المدد والأسعار ونوع التفعيل.</p>
+<div class="cats"><section><h2>{E(cat)}</h2><ul>{rows}</ul></section></div>
+<h2>كيف تختار؟</h2>
+<ul><li>شوف نوع التفعيل جنب كل مدة: على إيميلك الشخصي، دعوة على إيميلك، حساب جاهز، أو مشترك مع غيرك. السعر بيختلف حسب النوع.</li>
+<li>قارن السعر بالشهر مش بالسعر الكلي، لأن المدد بتختلف.</li>
+<li>اسأل إذا المدة عليها ضمان. المدد المكتوب جنبها «مع ضمان» مضمونة طول مدة الاشتراك، والتفاصيل بصفحة <a href="/guarantee.html">الضمان والاسترجاع</a>.</li></ul>
+<h2>الدفع والتفعيل</h2>
+<p>بتدفع بـ{E(PAY_TXT)}، والأسعار بالشيكل. بعد تأكيد الدفع بنفعّلك وبنبعتلك التفاصيل على واتساب وبحسابك بالموقع. شو الأنسب لك؟ اقرأ <a href="/guide/">دليل شراء الاشتراكات من فلسطين</a> أو راسلنا على <a href="{wa_link('مرحباً حازم ستور، بدي مساعدة باختيار اشتراك')}" dir="ltr">واتساب {WA_PRETTY}</a>.</p>
+<h2>أقسام ثانية</h2><nav class="rel">{others}</nav></article>"""
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "CollectionPage", "@id": SITE + f"/{slug}/#page", "name": h1, "url": SITE + f"/{slug}/", "inLanguage": "ar", "isPartOf": {"@id": SITE + "/#website"},
+         "mainEntity": {"@type": "ItemList", "numberOfItems": len(its), "itemListElement": [{"@type": "ListItem", "position": n + 1, "name": i['name'], "url": SITE + f"/{i['slug']}/"} for n, i in enumerate(its)]}},
+        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": STORE, "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": cat, "item": SITE + f"/{slug}/"}]}]}
+    return shell(title, desc, f'/{slug}/', body, '', ld)
+
+def not_found():
+    body = f"""<article class="doc"><h1>الصفحة مش موجودة</h1><p>يمكن الرابط قديم أو فيه غلطة. اختار من الاشتراكات المتوفرة، أو ارجع <a href="/">للمتجر</a>، أو راسلنا على <a href="{wa_link('مرحباً حازم ستور')}" dir="ltr">واتساب {WA_PRETTY}</a>.</p>__CATS__</article>"""
+    return shell(f'الصفحة مش موجودة | {STORE}', 'الصفحة المطلوبة مش موجودة.', '/404.html', body.replace('__CATS__', cats_html()), noindex=True)
 
 ABOUT = f"""<p>{STORE} ({STORE_EN}) متجر إلكتروني فلسطيني لبيع الاشتراكات الرقمية والخدمات على الإنترنت، بأسعار بالشيكل ودفع بطرق محلية. الموقع: <a href="/">hazem-store.com</a>.</p>
 <h2>شو بنبيع؟</h2><p>اشتراكات أدوات الذكاء الاصطناعي، التصميم والمونتاج، التعليم والإنتاجية، البرمجة، الأفلام والمسلسلات، شرائح إنترنت إلكترونية، وخدمات السوشال ميديا. القائمة الكاملة مع الأسعار:</p>
@@ -234,6 +281,7 @@ def home_block():
             f'<h1 style="font-size:26px;margin:0 0 8px">{STORE} {STORE_EN}: متجر اشتراكات رقمية في فلسطين</h1>'
             f'<p>{n} اشتراك وخدمة رقمية بأسعار بالشيكل: ' + '، '.join(E(it['name']) for it in sorted(ITEMS, key=lambda x: x['sort'])[:14]) + f' وغيرها. الدفع بـ{E(PAY_TXT)}، والتفعيل على واتساب وبحسابك بالموقع.</p>'
             '<h2 style="font-size:20px">الاشتراكات والأسعار</h2><ul>' + ''.join(f'<li><a href="/{it["slug"]}/">{E(it["name"])}</a> ({E(it["cat"])}): ' + '، '.join(f'{E(x["name"])} {fmt(x["price"])} ₪' for x in it['plans'][:4]) + ('…' if len(it['plans']) > 4 else '') + '</li>' for it in sorted(ITEMS, key=lambda x: x['sort'])) + '</ul>'
+            + ('<p>الأقسام: ' + ' · '.join(f'<a href="/{h[0]}/">{E(c)}</a>' for c, h in HUBS.items() if hub_for(c)) + '</p>') +
             '<h2 style="font-size:20px">أسئلة شائعة</h2>' + ''.join(f'<h3 style="font-size:16px;margin:12px 0 2px">{E(q)}</h3><p style="margin:0">{E(a)}</p>' for q, a in faq) +
             f'<p><a href="/about/">عن حازم ستور</a> · <a href="/guide/">دليل شراء الاشتراكات من فلسطين</a> · <a href="/guarantee.html">الضمان والاسترجاع</a> · واتساب <span dir="ltr">{WA_PRETTY}</span></p></div><!--seo:end-->')
 
@@ -253,6 +301,7 @@ def llms():
          f"- واتساب: {WA_PRETTY}", "- المدد المكتوب جنبها «مع ضمان» مضمونة طول مدة الاشتراك.", f"- الأسعار محدّثة بتاريخ {DATE}.", "", "## الاشتراكات"]
     for it in sorted(ITEMS, key=lambda x: x['sort']):
         L.append(f"- [{it['name']}]({SITE}/{it['slug']}/): {it['cat']}. " + '، '.join(f"{x['name']} {fmt(x['price'])} ₪" for x in it['plans'][:5]))
+    L += ["", "## الأقسام"] + [f"- [{h[1]}]({SITE}/{h[0]}/)" for c, h in HUBS.items() if hub_for(c)]
     L += ["", "## صفحات مهمة", f"- [عن حازم ستور]({SITE}/about/)", f"- [دليل شراء الاشتراكات الرقمية من فلسطين]({SITE}/guide/)", f"- [الضمان والاسترجاع]({SITE}/guarantee.html)", f"- [شروط الاستخدام]({SITE}/terms.html)", f"- [سياسة الخصوصية]({SITE}/privacy.html)", ""]
     return '\n'.join(L)
 
@@ -283,6 +332,9 @@ def put(rel, txt, url=None):
 
 urls = []
 for it in ITEMS: urls.append((f"/{it['slug']}/", put(f"{it['slug']}/index.html", product_page(it), SITE + f"/{it['slug']}/"), '0.8', 'weekly'))
+for c, h in HUBS.items():
+    if hub_for(c): urls.append((f"/{h[0]}/", put(f"{h[0]}/index.html", hub_page(c), SITE + f"/{h[0]}/"), '0.7', 'weekly'))
+put('404.html', not_found())
 urls.append(('/about/', put('about/index.html', doc_page('/about/', 'عن حازم ستور', f'{STORE} ({STORE_EN}): متجر اشتراكات رقمية فلسطيني بأسعار بالشيكل ودفع محلي. شو بنبيع، كيف بنشتغل، الضمان، وكيف تتواصل معنا.', ABOUT.replace('__CATS__', cats_html()), {"@context": "https://schema.org", "@type": "AboutPage", "url": SITE + "/about/", "mainEntity": {"@id": STORE_ID}}), SITE + '/about/'), '0.7', 'monthly'))
 urls.append(('/guide/', put('guide/index.html', doc_page('/guide/', 'كيف تشتري اشتراكات رقمية من فلسطين وتدفع بالشيكل', 'دليل عملي: كيف تشترك بـ ChatGPT Plus وCanva وCapCut وغيرها من فلسطين بدون بطاقة دولية، أنواع الاشتراكات، ونصائح قبل الدفع.', GUIDE.replace('__CATS__', cats_html()), {"@context": "https://schema.org", "@type": "Article", "headline": "كيف تشتري اشتراكات رقمية من فلسطين وتدفع بالشيكل", "inLanguage": "ar", "author": {"@id": STORE_ID}, "publisher": {"@id": STORE_ID}, "mainEntityOfPage": SITE + "/guide/"}), SITE + '/guide/'), '0.7', 'monthly'))
 urls.append(('/guarantee.html', put('guarantee.html', doc_page('/guarantee.html', 'الضمان والاسترجاع', 'سياسة الضمان والاسترجاع في حازم ستور: ضمان طول مدة الاشتراك للمدد المضمونة، ومتى بينرجع المبلغ.', GUAR), SITE + '/guarantee.html'), '0.5', 'monthly'))
@@ -314,7 +366,7 @@ open(os.path.join(REPO, 'sitemap.xml'), 'w', encoding='utf-8').write(sm)
 live = {it['slug'] for it in ITEMS}
 for rel in list(STATE):
     m = re.match(r'^([a-z0-9-]+)/index\.html$', rel)
-    if m and m.group(1) not in live | {'about', 'guide'}:
+    if m and m.group(1) not in live | HUB_SLUGS | {'about', 'guide'}:
         p = os.path.join(REPO, rel)
         if os.path.exists(p): os.remove(p)
         try: os.rmdir(os.path.dirname(p))
