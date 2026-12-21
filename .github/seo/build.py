@@ -294,7 +294,7 @@ def home_ld():
          "currenciesAccepted": "ILS", "paymentAccepted": "، ".join(PAY), "priceRange": f"{fmt(min(lo(i) for i in ITEMS))}–{fmt(max(hi(i) for i in ITEMS))} ₪",
          "contactPoint": {"@type": "ContactPoint", "telephone": "+970594826482", "contactType": "customer service", "availableLanguage": ["ar", "en"]},
          **({"sameAs": SOCIAL} if SOCIAL else {}),
-         "hasOfferCatalog": {"@type": "OfferCatalog", "name": "الاشتراكات الرقمية", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Product", "name": it['name'], "url": SITE + f"/{it['slug']}/"}, "price": fmt(lo(it)), "priceCurrency": "ILS", "availability": "https://schema.org/InStock" if avail(it) else "https://schema.org/OutOfStock"} for it in sorted(ITEMS, key=lambda x: x['sort'])]}}]}
+         "hasOfferCatalog": {"@type": "OfferCatalog", "name": "الاشتراكات الرقمية", "itemListElement": [{"@type": "Offer", "name": it['name'], "url": SITE + f"/{it['slug']}/", "price": fmt(lo(it)), "priceCurrency": "ILS", "availability": "https://schema.org/InStock" if avail(it) else "https://schema.org/OutOfStock"} for it in sorted(ITEMS, key=lambda x: x['sort'])]}}]}
 
 def llms():
     L = [f"# {STORE} ({STORE_EN})", "", f"> متجر إلكتروني فلسطيني للاشتراكات الرقمية: {len(ITEMS)} اشتراك وخدمة بأسعار بالشيكل، دفع بـ{PAY_TXT}، وتفعيل على واتساب وبحساب الزبون بالموقع. الموقع: {SITE}/", "",
