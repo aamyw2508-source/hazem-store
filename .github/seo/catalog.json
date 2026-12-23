@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-22T14:25:05Z",
+ "fetchedAt": "2026-12-23T23:18:29Z",
  "storeName": "حازم ستور",
  "cats": [
   {
@@ -121,7 +121,7 @@
     {
      "id": "gairvz",
      "name": "Plus · شهر (ايميل من طرفي )",
-     "price": 60,
+     "price": 50,
      "compare": 0,
      "war": "yes",
      "out": false,
