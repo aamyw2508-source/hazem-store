@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-28T22:46:50Z",
+ "fetchedAt": "2026-12-29T20:13:05Z",
  "storeName": "حازم ستور",
  "cats": [
   {
@@ -734,7 +734,7 @@
    "note": "حساب جاهز",
    "domain": "",
    "active": true,
-   "soldOut": false,
+   "soldOut": true,
    "sort": 18,
    "badge": "",
    "plans": [
