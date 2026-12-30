@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-29T20:13:05Z",
+ "fetchedAt": "2026-12-30T19:45:55Z",
  "storeName": "حازم ستور",
  "cats": [
   {
@@ -311,7 +311,7 @@
     {
      "id": "1m",
      "name": "شهر 1600 نقطة",
-     "price": 15,
+     "price": 20,
      "compare": 0,
      "war": "yes",
      "out": false,
@@ -334,7 +334,7 @@
      "price": 7,
      "compare": 0,
      "war": "yes",
-     "out": false,
+     "out": true,
      "instant": false,
      "acct": "none"
     }
