@@ -1,5 +1,5 @@
 {
- "fetchedAt": "2026-12-30T19:45:55Z",
+ "fetchedAt": "2026-12-31T20:00:20Z",
  "storeName": "حازم ستور",
  "cats": [
   {
@@ -195,7 +195,7 @@
     {
      "id": "kiz6o2",
      "name": "جروك بريميوم 14 يوم",
-     "price": 20,
+     "price": 30,
      "compare": 0,
      "war": "yes",
      "out": false,
